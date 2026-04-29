@@ -1,8 +1,11 @@
-# Photos — too large for GitHub (~3.7 GB combined)
+# Photos — originals + full-size are too large for GitHub
 AnnivPhotos/
 photos/
-thumbs/
-photos.json
+# thumbs/ and photos.json are committed so GitHub Pages can serve them
+node_modules.zip
+photos.zip
+anniv-deploy.zip
+extract.php
 
 # Node
 node_modules/

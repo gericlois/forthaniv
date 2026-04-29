@@ -22,6 +22,14 @@
   let renderedCount = 0;        // for grid view
   let currentLightbox = -1;     // index in `order` while lightbox is open
   let lightboxFromGrid = false;
+  let photosFolderAvailable = false;  // detected on init; if false, fall back to thumbs
+
+  // Returns the URL for a full-size photo, falling back to the thumbnail
+  // if the `photos/` folder isn't deployed.
+  function fullPhotoUrl(p) {
+    if (!p) return '';
+    return photosFolderAvailable ? `photos/${p.full}` : `thumbs/${p.thumb}`;
+  }
 
   // ---------- el refs ----------
   const $ = (id) => document.getElementById(id);
@@ -798,14 +806,14 @@
     const photoIdx = order[currentLightbox];
     const p = allPhotos[photoIdx];
     if (!p) return;
-    lbImg.src = `photos/${p.full}`;
+    lbImg.src = fullPhotoUrl(p);
     lbImg.alt = '';
     lbCount.textContent = `${currentLightbox + 1} of ${order.length}`;
     [-1, 1].forEach(off => {
       const n = currentLightbox + off;
       if (n >= 0 && n < order.length) {
         const np = allPhotos[order[n]];
-        if (np) { const pre = new Image(); pre.src = `photos/${np.full}`; }
+        if (np) { const pre = new Image(); pre.src = fullPhotoUrl(np); }
       }
     });
   }
@@ -864,7 +872,7 @@
     let i = 0;
     const swap = () => {
       const p = allPhotos[picks[i % picks.length]];
-      const url = `photos/${p.full}`;
+      const url = fullPhotoUrl(p);
       const pre = new Image();
       pre.onload = () => {
         heroBg.style.backgroundImage = `url("${url}")`;
@@ -984,6 +992,20 @@
     }
   }
 
+  // Probe whether the `photos/` folder is deployed. If a HEAD on the first
+  // photo 404s (or fails outright), we fall back to thumbs everywhere.
+  async function detectPhotosAvailable(manifest) {
+    if (!manifest || !manifest.length) return false;
+    const sample = manifest[0];
+    if (!sample || !sample.full) return false;
+    try {
+      const res = await fetch('photos/' + encodeURIComponent(sample.full), { method: 'HEAD' });
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function init() {
     updateHeroYears();
     updateCounter();
@@ -1007,6 +1029,10 @@
     photoCount.textContent = allPhotos.length.toLocaleString();
     order = allPhotos.map((_, i) => i);
     buildBookPages();
+
+    // Probe whether the full-size photos folder is deployed; if not we'll
+    // use thumbs everywhere (lightbox + hero rotation).
+    photosFolderAvailable = await detectPhotosAvailable(allPhotos);
 
     // Show the closed book first; the spread renders when it's opened.
     bookLoading.style.display = 'none';
