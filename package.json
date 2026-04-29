@@ -1,0 +1,12 @@
+{
+  "name": "4th-anniv-album",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build/build.js"
+  },
+  "dependencies": {
+    "heic-convert": "^2.1.0",
+    "sharp": "^0.33.5"
+  }
+}

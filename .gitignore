@@ -1,0 +1,19 @@
+# Photos — too large for GitHub (~3.7 GB combined)
+AnnivPhotos/
+photos/
+thumbs/
+photos.json
+
+# Node
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build / runtime artifacts
+*.log
